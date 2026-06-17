@@ -1,0 +1,14 @@
+hello | hi
+hey | hello or hi
+Running `target/debug/chat_core` | 
+--- VISTARA DYNAMIC CHAT (Exp 13) --- | If the brain doesn't know a word, teach it!
+ | User > hello
+🌑 VISTARA: I don't have a neural path for 'hello'. | 💡 TEACH VISTARA: What should I say in response? > hi
+✨ [NEUROGENESIS]: New neuron birthed for 'hello' | ✨ [NEUROGENESIS]: New neuron birthed for 'hi'
+🧠 [SYNAPTOGENESIS]: Wired 'hello' -> 'hi' | ✅ Learning successful. Try saying 'hello' again.
+User > hello | 🧠 VISTARA: hi
+User > hey | 🌑 VISTARA: I don't have a neural path for 'hey'.
+💡 TEACH VISTARA: What should I say in response? > hello or hi | ✨ [NEUROGENESIS]: New neuron birthed for 'hey'
+✨ [NEUROGENESIS]: New neuron birthed for 'hello or hi' | 🧠 [SYNAPTOGENESIS]: Wired 'hey' -> 'hello or hi'
+✅ Learning successful. Try saying 'hey' again. | 
+🧠 VISTARA: hello or hi | 

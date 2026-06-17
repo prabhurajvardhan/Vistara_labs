@@ -1,0 +1,94 @@
+[package]
+name = "vistara_lab"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+
+image ="0.24"
+
+rand = "0.8"
+[[bin]]
+name = "interactive"
+path = "src/interactive.rs"
+[[bin]]
+name = "persistence"
+path = "src/persistence.rs"
+[[bin]]
+name = "pattern"
+path = "src/pattern.rs"
+
+[[bin]]
+name = "dynamic"
+path = "src/dynamic.rs"
+
+[[bin]]
+name = "ambiguity"
+path = "src/ambiguity.rs"
+
+[[bin]]
+name = "chunking"
+path = "src/chunking.rs"
+
+[[bin]]
+name = "entropy"
+path = "src/entropy.rs"
+
+[[bin]]
+name = "dynamic_brain"
+path = "src/dynamic_brain.rs"
+
+[[bin]]
+name = "vision"
+path = "src/vision.rs"
+
+[[bin]]
+name = "vision_hardware"
+path = "src/vision-hardware.rs"
+
+[[bin]]
+name = "chat_core"
+path = "src/chat_core.rs"
+
+[[bin]]
+name = "baby_brain"
+path = "src/baby_brain.rs"
+
+[[bin]]
+name = "story_brain"
+path = "src/story_brain.rs"
+
+[[bin]]
+name = "cleaner"
+path = "src/cleaner.rs"
+
+
+[[bin]]
+name = "immortal_brain"
+path = "src/immortal_brain.rs"
+
+		
+[[bin]]
+name = "cognitive_dns"
+path = "src/cognitive_dns.rs"
+
+[[bin]]
+name = "VS"
+path = "src/vistara_sovereign.rs"
+
+[[bin]]
+name = "VS_JC"
+path = "src/vs_jepa.rs"
+
+[[bin]]
+name = "associative"
+path = "src/associative.rs"
+
+[[bin]]
+name = "geometric"
+path = "src/geometric_brain.rs"
+
+[[bin]]
+name = "fundamental"
+path = "src/fundamental_clouds.rs"
+
