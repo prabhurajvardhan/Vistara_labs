@@ -92,3 +92,10 @@ path = "src/geometric_brain.rs"
 name = "fundamental"
 path = "src/fundamental_clouds.rs"
 
+[[bin]]
+name = "genesis"
+path = "src/geometric_genesis.rs"
+
+[[bin]]
+name = "alphabet"
+path = "src/pattern_alphabets.rs"
