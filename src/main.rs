@@ -1,153 +1,185 @@
-use std::{thread, time};
-use rand::Rng;
+mod neocortex;
+mod engine;
 
-// --- THE ATOM: NEURO-AGENT ---
-#[derive(Clone, Debug)]
-struct NeuroAgent {
-    id: usize,
-    voltage: i32,
-    threshold: i32,
-    is_firing: bool,
-    // Connections: (Target Agent ID, Connection Strength)
-    synapses: Vec<(usize, i32)>, 
-}
+use std::io::{self, Write};
+use engine::{WorkspaceEngine, Pattern};
+use neocortex::Neocortex;
 
-impl NeuroAgent {
-    fn new(id: usize) -> Self {
-        Self {
-            id,
-            voltage: 0,
-            threshold: 50, // Standard trigger point
-            is_firing: false,
-            synapses: Vec::new(),
-        }
-    }
-}
-
-// --- THE ORGAN: CORTEX ---
-struct Cortex {
-    agents: Vec<NeuroAgent>,
-    size: usize,
-}
-
-impl Cortex {
-    // Genesis: Create a random brain
-    fn new(size: usize) -> Self {
-        let mut rng = rand::thread_rng();
-        let mut agents = Vec::new();
-
-        // 1. Spawn Agents
-        for i in 0..size {
-            agents.push(NeuroAgent::new(i));
-        }
-
-        // 2. Wire them (Randomly for now)
-        // Each agent connects to 3 random neighbors
-        for i in 0..size {
-            for _ in 0..3 {
-                let target = rng.gen_range(0..size);
-                if target != i {
-                    // Random strength 10-30
-                    agents[i].synapses.push((target, rng.gen_range(10..30))); 
-                }
-            }
-        }
-        Self { agents, size }
+fn initialize_alphabets(workspace: &mut WorkspaceEngine, neocortex: &mut Neocortex) {
+    // Check if alphabets already stored
+    if neocortex.retrieve_pattern("a").is_some() {
+        println!("✓ Alphabets already trained. Loading from Neocortex...");
+        return;
     }
 
-    // The Heartbeat: Run one millisecond of time
-    fn tick(&mut self) {
-        // Step A: Collect Spikes (Who is getting hit?)
-        let mut voltage_updates = vec![0; self.size];
-        
-        for agent in &self.agents {
-            if agent.is_firing {
-                for (target, strength) in &agent.synapses {
-                    voltage_updates[*target] += *strength;
-                }
-            }
-        }
-
-        // Step B: Apply Updates & Decay
-        for (i, agent) in self.agents.iter_mut().enumerate() {
-            agent.voltage += voltage_updates[i];
-            
-            // Fire?
-            if agent.voltage >= agent.threshold {
-                agent.is_firing = true;
-                agent.voltage = 0; // Reset (Refractory period simplified)
-            } else {
-                agent.is_firing = false;
-                agent.voltage = (agent.voltage as f32 * 0.9) as i32; // Decay (Leak)
-            }
-        }
+    println!("🧬 Generating 52 alphabet patterns (A-Z, a-z)...");
+    
+    // Lowercase a-z
+    for ch in 'a'..='z' {
+        let pattern = workspace.create_alphabet_pattern(ch);
+        neocortex.store_pattern(pattern.to_stored());
     }
 
-    // Input: Stimulate specific agents based on a letter (Simulated Ear)
-    fn inject_input(&mut self, letter: char) {
-        let index = (letter as usize) % self.size; // Hash char to Agent ID
-        self.agents[index].voltage += 100; // Force fire
+    // Uppercase A-Z
+    for ch in 'A'..='Z' {
+        let pattern = workspace.create_alphabet_pattern(ch);
+        neocortex.store_pattern(pattern.to_stored());
     }
 
-    // Visualization: Print the grid
-    fn render(&self) {
-        // Clear screen code for Termux
-        print!("\x1B[2J\x1B[1;1H"); 
-        println!("--- VISTARA CORTEX MONITOR ---");
-        
-        let width = 10;
-        for i in 0..self.size {
-            if i % width == 0 { println!(); }
-            
-            if self.agents[i].is_firing {
-                print!("⚡ "); // Firing (Action Potential)
-            } else if self.agents[i].voltage > 20 {
-                print!(" . "); // Excited (Sub-threshold)
-            } else {
-                print!("   "); // Resting
-            }
-        }
-        println!("\n------------------------------");
-    }
+    println!("✓ All 52 alphabets trained and stored");
 }
 
 fn main() {
-    let mut brain = Cortex::new(100); // 10x10 Grid
+    println!("\n🧠 ═══════════════════════════════════════");
+    println!("   VISTARA v0.2.0 - Interactive Neural Engine");
+    println!("   Persistent Neocortex Memory System");
+    println!("═══════════════════════════════════════\n");
 
-    // --- EXP 1: PATTERN FORMATION ---
-    println!("Starting EXP 1: Learning 'HELLO'...");
-    thread::sleep(time::Duration::from_secs(2));
+    let mut workspace = WorkspaceEngine::new(150);
+    let mut neocortex = Neocortex::new("neocortex");
+    let mut trained_patterns: Vec<Pattern> = Vec::new();
 
-    let word = "hello";
-    for _ in 0..3 { // Repeat the word 3 times
-        for char in word.chars() {
-            brain.inject_input(char);
-            brain.tick();
-            brain.render();
-            println!("Input: {}", char);
-            thread::sleep(time::Duration::from_millis(200)); // Slow motion
+    loop {
+        print!("\n📡 vistara> ");
+        io::stdout().flush().unwrap();
+
+        let mut input = String::new();
+        io::stdin().read_line(&mut input).unwrap();
+        let input = input.trim();
+
+        match input {
+            "" => continue,
+
+            "help" => {
+                println!("\n📖 Available commands:");
+                println!("  train <chars>     - Train individual alphabets (e.g., 'train h e l l o')");
+                println!("  compose <word>    - Compose word from trained alphabets (e.g., 'compose hello')");
+                println!("  query <word>      - Retrieve and display stored pattern");
+                println!("  ripple <word>     - Trace energy ripple through pattern");
+                println!("  list              - Show all patterns in Neocortex");
+                println!("  reset             - Clear workspace (keep Neocortex)");
+                println!("  clear             - Clear everything");
+                println!("  exit              - Quit VISTARA");
+            }
+
+            "list" => {
+                neocortex.list_patterns();
+            }
+
+            "reset" => {
+                workspace.reset_workspace();
+                trained_patterns.clear();
+                println!("🔄 Workspace reset. Neocortex preserved.");
+            }
+
+            "clear" => {
+                workspace.reset_workspace();
+                trained_patterns.clear();
+                neocortex.clear_all();
+                println!("🔄 Complete reset.");
+            }
+
+            "exit" => {
+                println!("\n👋 VISTARA shutting down. Neocortex saved.");
+                break;
+            }
+
+            input if input.starts_with("train ") => {
+                let chars_str = input.strip_prefix("train ").unwrap();
+                let chars: Vec<char> = chars_str.split_whitespace()
+                    .flat_map(|s| s.chars())
+                    .collect();
+
+                for ch in chars {
+                    if ch.is_alphabetic() {
+                        let pattern = workspace.create_alphabet_pattern(ch);
+                        trained_patterns.push(pattern);
+                    }
+                }
+            }
+
+            input if input.starts_with("compose ") => {
+                let word = input.strip_prefix("compose ").unwrap();
+
+                // Check all required characters are trained
+                let required_chars: Vec<char> = word.chars().collect();
+                let trained_chars: Vec<char> = trained_patterns
+                    .iter()
+                    .map(|p| p.label.chars().next().unwrap())
+                    .collect();
+
+                let mut missing = Vec::new();
+                for ch in &required_chars {
+                    if !trained_chars.contains(ch) {
+                        missing.push(*ch);
+                    }
+                }
+
+                if !missing.is_empty() {
+                    println!("❌ Missing trained patterns for: {:?}", missing);
+                    println!("   Train them first with: train {}", missing.iter().collect::<String>());
+                    continue;
+                }
+
+                // Compose word from character patterns
+                let mut char_patterns = Vec::new();
+                for ch in required_chars {
+                    if let Some(pattern) = trained_patterns
+                        .iter()
+                        .find(|p| p.label.chars().next() == Some(ch))
+                    {
+                        char_patterns.push(pattern.clone());
+                    }
+                }
+
+                let word_pattern = workspace.bind_word_pattern(word, &char_patterns);
+                workspace.print_pattern(&word_pattern);
+
+                // Store in Neocortex
+                neocortex.store_pattern(word_pattern.to_stored());
+            }
+
+            input if input.starts_with("query ") => {
+                let word = input.strip_prefix("query ").unwrap();
+
+                match neocortex.retrieve_pattern(word) {
+                    Some(pattern) => {
+                        println!("\n📖 Retrieved pattern '{}':", word);
+                        println!("   Entry: {:?} | Exit: {:?}", pattern.entry, pattern.exit);
+                        println!("   Neurons visited: {} | Active: {} | Gaps: {}",
+                            pattern.visited.len(),
+                            pattern.active.len(),
+                            pattern.gaps.len()
+                        );
+                        println!("   Edges: {}", pattern.edges.len());
+                    }
+                    None => {
+                        println!("❌ Pattern '{}' not found in Neocortex", word);
+                        println!("   Available patterns:");
+                        neocortex.list_patterns();
+                    }
+                }
+            }
+
+            input if input.starts_with("ripple ") => {
+                let word = input.strip_prefix("ripple ").unwrap();
+
+                match neocortex.retrieve_pattern(word) {
+                    Some(pattern) => {
+                        let firing_path = workspace.ripple_query(&pattern);
+                        println!("\n⚡ Energy ripple through pattern '{}': ", word);
+                        println!("   Firing path: {:?}", firing_path);
+                        println!("   Total neurons activated: {}", firing_path.len());
+                    }
+                    None => {
+                        println!("❌ Pattern '{}' not found", word);
+                    }
+                }
+            }
+
+            _ => {
+                println!("❓ Unknown command. Type 'help' for available commands.");
+            }
         }
     }
-
-    // --- EXP 2: HIPPOCAMPAL BUFFER (Short Term Memory) ---
-    println!("\nStarting EXP 2: Testing Short Term Trace...");
-    thread::sleep(time::Duration::from_secs(2));
-    
-    // Inject a strong signal
-    brain.inject_input('X'); 
-    
-    // Watch it fade (Decay)
-    for t in 0..10 {
-        brain.tick();
-        brain.render();
-        println!("Time: {}ms - Watching signal fade...", t);
-        thread::sleep(time::Duration::from_millis(200));
-    }
-
-    // --- EXP 3: CONSOLIDATION (Hebbian Learning) ---
-    println!("\nStarting EXP 3: Consolidation Check...");
-    // In a full version, we would check synapse weights here.
-    // For visual demo, we show that the brain is now 'quiet' (Ready for sleep).
-    println!("Brain activity low. Ready for sleep cycle.");
 }
-
